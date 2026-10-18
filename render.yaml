@@ -1,0 +1,83 @@
+
+# Render Blueprint: DMWPS v3.0
+# One free web service serves the frontend and backend from the same origin.
+# Deploy using Render Dashboard -> New -> Blueprint.
+
+services:
+  - type: web
+    name: dmwps
+    runtime: node
+    plan: free
+    region: singapore
+
+    buildCommand: cd frontend && npm ci --include=dev && npm run build && cd ../backend && npm install --omit=dev
+    startCommand: cd backend && node server.js
+    healthCheckPath: /api/health/live
+
+    envVars:
+      - key: NODE_VERSION
+        value: "20"
+
+      - key: NODE_ENV
+        value: production
+
+      - key: JWT_ACCESS_SECRET
+        generateValue: true
+
+      - key: JWT_REFRESH_SECRET
+        generateValue: true
+
+      - key: MONGODB_URI
+        sync: false
+
+      - key: CLIENT_URL
+        sync: false
+
+      - key: CLOUDINARY_CLOUD_NAME
+        sync: false
+
+      - key: CLOUDINARY_API_KEY
+        sync: false
+
+      - key: CLOUDINARY_API_SECRET
+        sync: false
+
+      # Gmail email configuration
+      - key: EMAIL_PROVIDER
+        value: gmail
+
+      - key: GMAIL_USER
+        sync: false
+
+      - key: GMAIL_APP_PASSWORD
+        sync: false
+
+      - key: ADMIN_LOGIN_OTP
+        value: "true"
+
+      # ML fallback for the free deployment
+      - key: ML_DISABLED
+        value: "true"
+
+      # Priority engine external data
+      - key: DATA_SOURCE
+        value: simulator
+
+      - key: OPENWEATHER_API_KEY
+        sync: false
+
+      - key: MAPBOX_TOKEN
+        sync: false
+
+      - key: TRAFFIC_PROVIDER
+        value: mapbox
+
+      # Privacy configuration
+      - key: PRIVACY_CONTROLLER_NAME
+        sync: false
+
+      - key: PRIVACY_CONTACT_EMAIL
+        sync: false
+
+      - key: APP_ENV
+        value: production
