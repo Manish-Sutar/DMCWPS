@@ -2,6 +2,15 @@
 
 The portal sends: administrator sign-in codes, e-mail verification and password-reset codes, and complaint updates. If these land in spam or never arrive, nobody can sign in or follow a complaint, so set this up **before** go-live.
 
+## 0. Hosting on Render's free plan? Use an HTTPS e-mail API
+Render blocks outbound SMTP (ports 25, 465, 587) on free web services (since 26 Sept 2025). Gmail and every SMTP service then fail with a connection timeout, and sign-in codes cannot be sent. Use a provider's **HTTPS API** instead; the portal supports two:
+```
+EMAIL_PROVIDER=brevo          # or resend
+BREVO_API_KEY=xkeysib-...     # RESEND_API_KEY=re_...
+EMAIL_FROM="DMWPS <sender-you-verified@yourdomain.in>"
+```
+The sender (Brevo) or domain (Resend) must be verified in the provider's dashboard. The SPF/DKIM/DMARC steps below still apply to the domain you verify. SMTP (`EMAIL_PROVIDER=smtp`) remains available for hosts that allow it (a paid Render instance, a VPS, your own server).
+
 ## 1. Pick a transactional e-mail service
 Any service that offers **SMTP** works: SendGrid, Amazon SES, Mailgun, Brevo, Postmark, Zoho ZeptoMail, your own mail server. Gmail is fine for testing only (daily limits, and the "from" address cannot be on your domain).
 

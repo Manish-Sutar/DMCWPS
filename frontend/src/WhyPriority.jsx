@@ -23,8 +23,8 @@ export default function WhyPriority({ a, level }) {
         <div className="text-xs text-slate-400 mb-1">Top contributing factors (points added to the priority)</div>
         {w.topFactors.map(f => <div key={f.key} className="flex items-center gap-3 text-sm my-1">
           <span className="flex-1 min-w-0 text-slate-200">{f.label}{f.detail && <span className="text-xs text-slate-500"> · {f.detail}</span>}</span>
-          <div className="w-40 h-2 bg-white/10 rounded"><div className="h-full rounded" style={{ width: `${Math.max(4, Math.abs(f.points) / max * 100)}%`, background: f.points < 0 ? '#64748b' : COLORS[level] }} /></div>
-          <span className="w-12 text-right tabular-nums text-slate-300">{f.kind === 'ml' ? f.points : (f.points > 0 ? '+' : '') + f.points}</span></div>)}
+          <div className="w-16 sm:w-40 shrink-0 h-2 bg-white/10 rounded"><div className="h-full rounded" style={{ width: `${Math.max(4, Math.abs(f.points) / max * 100)}%`, background: f.points < 0 ? '#64748b' : COLORS[level] }} /></div>
+          <span className="w-10 sm:w-12 shrink-0 text-right tabular-nums text-slate-300">{f.kind === 'ml' ? f.points : (f.points > 0 ? '+' : '') + f.points}</span></div>)}
         {!w.topFactors.length && <p className="text-xs text-slate-500">No factors recorded yet; the next scoring pass (within 10 seconds) will fill this in.</p>}
       </div>
       {w.changes.length > 0 && <div><div className="text-xs text-slate-400 mb-1 flex items-center gap-1"><History size={12} /> Recent meaningful changes</div>

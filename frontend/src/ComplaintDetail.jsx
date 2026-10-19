@@ -60,7 +60,8 @@ export default function ComplaintDetail({ id, refreshKey, user, onClose, onChang
 
   return (
     <div className="fixed inset-0 z-[1000] bg-black/70 overflow-y-auto p-3 md:p-8" onClick={onClose} role="dialog" aria-modal="true">
-      <div className="max-w-5xl mx-auto bg-slate-900 border border-white/10 rounded-2xl p-5 space-y-5" onClick={e => e.stopPropagation()}>
+      <div className="max-w-5xl mx-auto bg-slate-900 border border-white/10 rounded-2xl p-3 sm:p-5 space-y-5" onClick={e => e.stopPropagation()}>
+        <div className="sm:hidden sticky top-0 z-10 -mx-3 -mt-3 mb-1 px-3 py-2 bg-slate-900/95 backdrop-blur border-b border-white/10 flex justify-end"><button className="btn" onClick={onClose}>Close ✕</button></div>
         {err && <div className="flex items-center justify-between gap-3"><p className="text-red-400" role="alert">{err}</p><button className="btn" onClick={onClose}>Close</button></div>}
         {!d && !err && <p className="text-slate-400">Loading complaint…</p>}
         {d && <>
@@ -83,7 +84,8 @@ export default function ComplaintDetail({ id, refreshKey, user, onClose, onChang
                 <div><span className="text-slate-400">Reported by </span>{c.citizen?.name || 'Unknown'}{c.citizen?.email && <> · <a className="text-teal-300" href={`mailto:${c.citizen.email}`}>{c.citizen.email}</a></>}</div>
                 <div><span className="text-slate-400">Assigned officer </span>{c.assignedTo ? <b>{c.assignedTo.name}{c.assignedDepartment ? ` (${c.assignedDepartment})` : ''}</b> : <span className="text-slate-500">Unassigned</span>}{c.assignedTo && !c.acknowledgedAt && c.status === 'Assigned' && <span className="text-xs text-orange-300"> · not yet acknowledged</span>}</div>
                 {d.work && <div className="flex items-center gap-2"><Wrench size={14} className="text-slate-400" /> {d.work.team} · {d.work.department} · {d.work.status}</div>}</div>
-              <div className="flex" aria-hidden="true">{STAGES.map((s, i) => <div key={s} className="flex-1 text-center text-[10px] relative pt-4" style={{ color: i <= at ? '#e2e8f0' : '#64748b' }}><span className="absolute top-1 left-0 right-0 h-0.5" style={{ background: i <= at ? '#2dd4bf' : '#334155' }} /><span className="absolute top-0 left-1/2 -ml-1.5 w-3 h-3 rounded-full" style={{ background: i <= at ? '#2dd4bf' : '#334155' }} />{s}</div>)}</div>
+              <div className="flex" aria-hidden="true">{STAGES.map((s, i) => <div key={s} className="flex-1 text-center text-[10px] relative pt-4" style={{ color: i <= at ? '#e2e8f0' : '#64748b' }}><span className="absolute top-1 left-0 right-0 h-0.5" style={{ background: i <= at ? '#2dd4bf' : '#334155' }} /><span className="absolute top-0 left-1/2 -ml-1.5 w-3 h-3 rounded-full" style={{ background: i <= at ? '#2dd4bf' : '#334155' }} /><span className="hidden sm:inline">{s}</span></div>)}</div>
+          {at >= 0 && <p className="sm:hidden text-center text-xs text-slate-300 -mt-2">Stage {at + 1} of {STAGES.length}: <b>{STAGES[at]}</b></p>}
               {['On Hold', 'Info Requested', 'Reopened', 'Rejected'].includes(c.status) && <p className="text-sm text-orange-300 flex items-center gap-2"><Ban size={14} /> Current status: {c.status}</p>}
             </div></div>
 
@@ -122,7 +124,7 @@ export default function ComplaintDetail({ id, refreshKey, user, onClose, onChang
           <WhyPriority a={a} level={p.priorityLevel} />
           <div><h3 className="text-sm font-semibold mb-2">Model features <span className="text-xs font-normal text-slate-500">(machine-learning priority only guides ordering; it never decides a rejection)</span></h3>
             <div className="flex flex-wrap gap-1 mb-3">{(p.explanation || []).map(e => <span key={e.feature} className="text-xs bg-white/10 rounded px-2 py-0.5">{e.label} +{e.impact}%</span>)}</div>
-            {a.factors.map(f => <div key={f.key} className="flex items-center gap-3 text-sm my-1.5"><span className="w-40 text-slate-300">{f.label}</span><div className="flex-1 h-2 bg-white/10 rounded"><div className="h-full rounded" style={{ width: f.value + '%', background: COLORS[p.priorityLevel] }} /></div><span className="w-28 text-right text-slate-400">{f.value}/100 · {f.share}%</span></div>)}</div>
+            {a.factors.map(f => <div key={f.key} className="flex items-center gap-3 text-sm my-1.5"><span className="w-28 sm:w-40 shrink-0 text-slate-300">{f.label}</span><div className="flex-1 h-2 bg-white/10 rounded"><div className="h-full rounded" style={{ width: f.value + '%', background: COLORS[p.priorityLevel] }} /></div><span className="w-28 text-right text-slate-400">{f.value}/100 · {f.share}%</span></div>)}</div>
           {a.history.length > 1 && <div><h3 className="text-sm font-semibold mb-2">Priority over time <span className="text-slate-400 font-normal">(teal = priority, blue = rainfall)</span></h3>
             <ResponsiveContainer height={160}><LineChart data={a.history.map(h => ({ ...h, time: new Date(h.t).toLocaleTimeString() }))}><XAxis dataKey="time" stroke="#94a3b8" tick={{ fontSize: 10 }} /><YAxis domain={[0, 100]} stroke="#94a3b8" /><Tooltip /><Line dataKey="priority" stroke="#2dd4bf" dot={false} /><Line dataKey="rainfall" stroke="#60a5fa" dot={false} /></LineChart></ResponsiveContainer></div>}
 

@@ -45,7 +45,7 @@ export default function Citizen({ openId, onOpened, onOpen }) {
     <div className="grid lg:grid-cols-2 gap-5">
       <form onSubmit={submit} className="glass space-y-3">
         <h2 className="font-semibold">{t('report')}</h2>
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <label className="text-sm text-slate-400">Problem type<select className="inp mt-1" value={f.workType} onChange={set('workType')}>{TYPES.map(x => <option key={x}>{x}</option>)}</select></label>
           <label className="text-sm text-slate-400">Severity<select className="inp mt-1" value={f.severity} onChange={set('severity')}>{['Low', 'Medium', 'High'].map(x => <option key={x}>{x}</option>)}</select></label>
         </div>
@@ -85,7 +85,7 @@ export default function Citizen({ openId, onOpened, onOpen }) {
       <div className="glass">
         <div className="flex items-center justify-between mb-3"><h2 className="font-semibold">{t('myComplaints')}</h2><span className={`text-xs ${connected ? 'text-green-400' : 'text-orange-300'}`}>{connected ? '● ' + t('live') : '○ ' + t('offlineMode')}</span></div>
         <div className="flex flex-wrap gap-2 mb-3">
-          <div className="relative flex-1 min-w-[160px]"><Search size={14} className="absolute left-2.5 top-2.5 text-slate-400" /><input className="inp !pl-8" placeholder={t('search')} aria-label={t('search')} value={q} onChange={e => { setQ(e.target.value); setPage(1); }} /></div>
+          <div className="relative flex-1 min-w-[160px]"><Search size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400" /><input className="inp !pl-8" placeholder={t('search')} aria-label={t('search')} value={q} onChange={e => { setQ(e.target.value); setPage(1); }} /></div>
           <select className="inp !w-auto" value={fStatus} onChange={e => { setFStatus(e.target.value); setPage(1); }} aria-label={t('status')}><option value="">{t('allStatuses')}</option>{STATUSES.map(x => <option key={x}>{x}</option>)}</select></div>
         {loaded && !list.items.length && <p className="text-sm text-slate-400">{q || fStatus ? 'No complaints match your search.' : t('noComplaints')}</p>}
         <div className="space-y-2">{list.items.map(c => (

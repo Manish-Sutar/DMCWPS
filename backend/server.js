@@ -4,8 +4,10 @@ const cfg = require('./config'), User = require('./models/User'), ml = require('
 const app = express();
 if (cfg.prod) app.set('trust proxy', 1);                           // behind a reverse proxy the rate limiter must see the real client IP
 // The page itself is served by this server too (single free service), so the security headers apply to it: allow only what the app really loads.
-app.use(helmet({ contentSecurityPolicy: { useDefaults: true, directives: {
-  'img-src': ["'self'", 'data:', 'blob:', 'https://res.cloudinary.com', 'https://*.tile.openstreetmap.org', 'https://server.arcgisonline.com'],   // photos (Cloudinary) and map tiles
+// referrerPolicy: helmet's default is "no-referrer", which stops the browser telling OpenStreetMap which site a map tile request comes from.
+// OpenStreetMap's tile servers then answer 403 "Access blocked: App is not following the tile usage policy". Sending the site's address (origin only) fixes it.
+app.use(helmet({ referrerPolicy: { policy: 'strict-origin-when-cross-origin' }, contentSecurityPolicy: { useDefaults: true, directives: {
+  'img-src': ["'self'", 'data:', 'blob:', 'https://res.cloudinary.com', 'https://tile.openstreetmap.org', 'https://*.tile.openstreetmap.org', 'https://server.arcgisonline.com'],   // photos (Cloudinary) and map tiles
   'connect-src': ["'self'", 'wss:'] } } }));
 app.use(cors({ origin: (o, cb) => cb(null, !o || cfg.origins.includes(o.replace(/\/+$/, ''))), credentials: true }));
 app.use(express.json({ limit: '100kb' }));

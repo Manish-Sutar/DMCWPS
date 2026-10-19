@@ -38,7 +38,8 @@ export default function Track({ id, onClose, onChanged }) {
   const c = d && d.complaint, at = c ? STAGES.indexOf(c.status) : -1, acts = (c && c.actions) || [];
   return (
     <div className="fixed inset-0 z-[1000] bg-black/70 overflow-y-auto p-3 md:p-8" onClick={onClose} role="dialog" aria-modal="true" aria-label={t('timeline')}>
-      <div className="max-w-3xl mx-auto bg-slate-900 border border-white/10 rounded-2xl p-5 space-y-5" onClick={e => e.stopPropagation()}>
+      <div className="max-w-3xl mx-auto bg-slate-900 border border-white/10 rounded-2xl p-3 sm:p-5 space-y-5" onClick={e => e.stopPropagation()}>
+        <div className="sm:hidden sticky top-0 z-10 -mx-3 -mt-3 mb-1 px-3 py-2 bg-slate-900/95 backdrop-blur border-b border-white/10 flex justify-end"><button className="btn" onClick={onClose}>Close ✕</button></div>
         {err && <div className="flex justify-between gap-3"><p className="text-red-400" role="alert">{err}</p><button className="btn" onClick={onClose}>{t('close')}</button></div>}
         {!d && !err && <p className="text-slate-400">Loading…</p>}
         {c && <>
@@ -49,7 +50,8 @@ export default function Track({ id, onClose, onChanged }) {
               <p className="text-xs text-slate-500">{t('lastUpdated')}: {when(c.updatedAt)} · {connected ? t('live') : t('offlineMode')}</p></div>
             <button className="btn" onClick={onClose} aria-label={t('close')}><X size={16} /></button></div>
           <div className="flex" aria-hidden="true">{STAGES.map((s, i) => <div key={s} className="flex-1 text-center text-[10px] relative pt-4" style={{ color: i <= at ? '#e2e8f0' : '#64748b' }}>
-            <span className="absolute top-1 left-0 right-0 h-0.5" style={{ background: i <= at ? '#2dd4bf' : '#334155' }} /><span className="absolute top-0 left-1/2 -ml-1.5 w-3 h-3 rounded-full" style={{ background: i <= at ? '#2dd4bf' : '#334155' }} />{s}</div>)}</div>
+            <span className="absolute top-1 left-0 right-0 h-0.5" style={{ background: i <= at ? '#2dd4bf' : '#334155' }} /><span className="absolute top-0 left-1/2 -ml-1.5 w-3 h-3 rounded-full" style={{ background: i <= at ? '#2dd4bf' : '#334155' }} /><span className="hidden sm:inline">{s}</span></div>)}</div>
+          {at >= 0 && <p className="sm:hidden text-center text-xs text-slate-300 -mt-2">Stage {at + 1} of {STAGES.length}: <b>{STAGES[at]}</b></p>}
           {c.status === 'Rejected' && <p className="text-sm text-red-300">This complaint was rejected. The reason is shown in the timeline below.</p>}
           {c.status === 'Withdrawn' && <p className="text-sm text-slate-300">You withdrew this complaint. No further work will be done on it.</p>}
           {c.status === 'Merged' && <p className="text-sm text-violet-300">This report was a duplicate and was merged into another complaint. You are now a supporter of it and will be told when it is resolved.</p>}

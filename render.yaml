@@ -1,83 +1,34 @@
-
-# Render Blueprint: DMWPS v3.0
-# One free web service serves the frontend and backend from the same origin.
-# Deploy using Render Dashboard -> New -> Blueprint.
-
+# Render Blueprint: ONE free web service that runs the API AND serves the built website (same address, so login cookies and live updates just work).
+# Use: Render dashboard -> New -> Blueprint -> pick this repository. Then fill the secret values it asks for. Full guide: docs/DEPLOY_FREE.md
 services:
   - type: web
     name: dmwps
     runtime: node
     plan: free
-    region: singapore
-
+    region: singapore                 # closest Render region to India
     buildCommand: cd frontend && npm ci --include=dev && npm run build && cd ../backend && npm install --omit=dev
     startCommand: cd backend && node server.js
     healthCheckPath: /api/health/live
-
     envVars:
-      - key: NODE_VERSION
-        value: "20"
-
-      - key: NODE_ENV
-        value: production
-
-      - key: JWT_ACCESS_SECRET
-        generateValue: true
-
-      - key: JWT_REFRESH_SECRET
-        generateValue: true
-
-      - key: MONGODB_URI
-        sync: false
-
-      - key: CLIENT_URL
-        sync: false
-
-      - key: CLOUDINARY_CLOUD_NAME
-        sync: false
-
-      - key: CLOUDINARY_API_KEY
-        sync: false
-
-      - key: CLOUDINARY_API_SECRET
-        sync: false
-
-      # Gmail email configuration
-      - key: EMAIL_PROVIDER
-        value: gmail
-
-      - key: GMAIL_USER
-        sync: false
-
-      - key: GMAIL_APP_PASSWORD
-        sync: false
-
-      - key: ADMIN_LOGIN_OTP
-        value: "true"
-
-      # ML fallback for the free deployment
-      - key: ML_DISABLED
-        value: "true"
-
-      # Priority engine external data
-      - key: DATA_SOURCE
-        value: simulator
-
-      - key: OPENWEATHER_API_KEY
-        sync: false
-
-      - key: MAPBOX_TOKEN
-        sync: false
-
-      - key: TRAFFIC_PROVIDER
-        value: mapbox
-
-      # Privacy configuration
-      - key: PRIVACY_CONTROLLER_NAME
-        sync: false
-
-      - key: PRIVACY_CONTACT_EMAIL
-        sync: false
-
-      - key: APP_ENV
-        value: production
+      - { key: NODE_VERSION, value: "20" }
+      - { key: NODE_ENV, value: production }
+      - { key: JWT_ACCESS_SECRET, generateValue: true }     # Render creates a long random value
+      - { key: JWT_REFRESH_SECRET, generateValue: true }
+      - { key: MONGODB_URI, sync: false }                   # Atlas connection string
+      - { key: CLIENT_URL, sync: false }                    # https://<your-service>.onrender.com   (set after the first deploy, then redeploy)
+      - { key: CLOUDINARY_CLOUD_NAME, sync: false }
+      - { key: CLOUDINARY_API_KEY, sync: false }
+      - { key: CLOUDINARY_API_SECRET, sync: false }
+      # E-mail MUST go over HTTPS on Render's free plan: it blocks SMTP (ports 25/465/587), so Gmail/SMTP settings time out and no OTP code can be sent.
+      - { key: EMAIL_PROVIDER, value: brevo }
+      - { key: BREVO_API_KEY, sync: false }                 # Brevo -> SMTP & API -> API keys (starts with xkeysib-)
+      - { key: EMAIL_FROM, sync: false }                    # MUST be a sender you verified in Brevo, e.g.  DMWPS <you@example.com>
+      - { key: ADMIN_LOGIN_OTP, value: "true" }
+      - { key: ML_DISABLED, value: "true" }                 # no separate ML service on the free plan: the documented fallback formula scores complaints
+      - { key: DATA_SOURCE, value: simulator }              # switch to live in the portal once the keys below are set
+      - { key: OPENWEATHER_API_KEY, sync: false }
+      - { key: MAPBOX_TOKEN, sync: false }
+      - { key: TRAFFIC_PROVIDER, value: mapbox }
+      - { key: PRIVACY_CONTROLLER_NAME, sync: false }
+      - { key: PRIVACY_CONTACT_EMAIL, sync: false }
+      - { key: APP_ENV, value: production }

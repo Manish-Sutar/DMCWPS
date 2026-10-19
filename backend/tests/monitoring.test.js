@@ -19,3 +19,11 @@ test('health: /live is always up; /ready is 503 while the database is down; no s
   const dbState = require('../services/dbState'), m = require('mongoose'); m.connection.readyState = 0; assert.equal(dbState.isUp(), false); m.connection.readyState = 1; assert.equal(dbState.isUp(), true);
   assert.ok(!/GMAIL_APP_PASSWORD|JWT|SECRET|MONGODB_URI/.test(src.slice(src.indexOf('const healthBody'), src.indexOf("app.get('/api/health/live'")).replace(/cfg\.email\.enabled/g, '')));
 });
+
+test('map tiles: OpenStreetMap blocks requests without a Referer (403 "tile usage policy"), so the server must NOT send Referrer-Policy: no-referrer, and tiles use the policy\'s URL', () => {
+  const fs = require('fs'), path = require('path'), srv = fs.readFileSync(path.join(__dirname, '..', 'server.js'), 'utf8'), map = fs.readFileSync(path.join(__dirname, '..', '..', 'frontend', 'src', 'Map.jsx'), 'utf8');
+  assert.match(srv, /referrerPolicy: \{ policy: 'strict-origin-when-cross-origin' \}/, 'helmet defaults to no-referrer unless overridden');
+  assert.doesNotMatch(srv, /policy: 'no-referrer'|policy: 'same-origin'/);
+  assert.match(srv, /img-src[^\]]*'https:\/\/tile\.openstreetmap\.org'/, 'CSP allows the plain tile host, which "*.tile..." does not cover');
+  assert.match(map, /const OSM = 'https:\/\/tile\.openstreetmap\.org\/\{z\}\/\{x\}\/\{y\}\.png'/, 'no a/b/c subdomains'); assert.ok((map.match(/referrerPolicy: REF/g) || []).length >= 3, 'every tile layer sends the site origin'); assert.match(map, /const REF = 'strict-origin-when-cross-origin'/);
+});

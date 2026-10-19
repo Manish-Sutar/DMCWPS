@@ -4,7 +4,9 @@ import 'leaflet/dist/leaflet.css';
 import { COLORS, thumbUrl } from './api';
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const CENTER = [19.9975, 73.7898]; // Nashik
-const OSM = 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', ESRI = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
+const OSM = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png', ESRI = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', ESRI_STREET = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}';
+// OpenStreetMap blocks tile requests that do not say which site they come from (its tile usage policy), so every tile image sends the site's origin as Referer.
+const REF = 'strict-origin-when-cross-origin';
 /* items: complaints with latitude/longitude/prediction.  onSelect(id): "Open details" button inside popups.
    selectedId: highlighted complaint.  focusId: complaint to zoom to.  fitOnLoad: fit all pins once.  legend: show colour key. */
 export default function MapView({ items = [], onPick, picked, height = 420, onSelect, selectedId, focusId, fitOnLoad = false, legend = false }) {
@@ -12,10 +14,11 @@ export default function MapView({ items = [], onPick, picked, height = 420, onSe
   pick.current = onPick; sel.current = onSelect;
   useEffect(() => {
     const m = L.map(el.current).setView(CENTER, 12); map.current = m;
-    const street = L.tileLayer(OSM, { attribution: '© OpenStreetMap contributors', maxZoom: 19 }).addTo(m);
-    const sat = L.tileLayer(ESRI, { attribution: 'Tiles © Esri', maxZoom: 19 });
+    const street = L.tileLayer(OSM, { attribution: '© OpenStreetMap contributors', maxZoom: 19, referrerPolicy: REF }).addTo(m);
+    const alt = L.tileLayer(ESRI_STREET, { attribution: 'Tiles © Esri', maxZoom: 19, referrerPolicy: REF });   // a second street map to switch to if the first is ever unavailable
+    const sat = L.tileLayer(ESRI, { attribution: 'Tiles © Esri', maxZoom: 19, referrerPolicy: REF });
     layer.current = L.layerGroup().addTo(m); zones.current = L.layerGroup().addTo(m);
-    L.control.layers({ Street: street, Satellite: sat }, { 'Risk zones': zones.current }, { collapsed: true }).addTo(m);
+    L.control.layers({ Street: street, 'Street (alternative)': alt, Satellite: sat }, { 'Risk zones': zones.current }, { collapsed: true }).addTo(m);
     m.on('click', e => pick.current && pick.current(+e.latlng.lat.toFixed(5), +e.latlng.lng.toFixed(5)));
     m.on('popupopen', e => { const b = e.popup.getElement()?.querySelector('[data-open]'); if (b) b.onclick = () => sel.current && sel.current(b.getAttribute('data-open')); });
     return () => m.remove();

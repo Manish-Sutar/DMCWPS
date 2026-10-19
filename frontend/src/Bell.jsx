@@ -21,7 +21,7 @@ export default function Bell({ onOpen }) {
     <div className="relative" ref={box}>
       <button className="btn relative" onClick={() => setOpen(o => !o)} aria-label={`${t('notifications')}${unread ? `, ${unread} unread` : ''}`} aria-expanded={open}>
         <BellIcon size={16} />{unread > 0 && <span className="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-red-500 text-[11px] font-bold grid place-items-center">{unread > 99 ? '99+' : unread}</span>}</button>
-      {open && <div className="absolute right-0 mt-2 w-[min(92vw,380px)] bg-slate-900 border border-white/10 rounded-xl shadow-2xl z-[900]">
+      {open && <div className="fixed left-3 right-3 top-16 sm:absolute sm:left-auto sm:right-0 sm:top-auto sm:mt-2 sm:w-[380px] max-h-[75vh] overflow-y-auto bg-slate-900 border border-white/10 rounded-xl shadow-2xl z-[900]">
         <div className="flex items-center justify-between px-3 py-2 border-b border-white/10"><b className="text-sm">{t('notifications')}</b>
           <span className="flex items-center gap-3 text-xs text-slate-400">{connected ? t('live') : t('offlineMode')}<button className="text-teal-300 flex items-center gap-1 disabled:text-slate-500" disabled={!unread} onClick={readAll}><CheckCheck size={12} /> {t('markAllRead')}</button></span></div>
         <ul className="max-h-96 overflow-y-auto">{items.map(n => <li key={n.id}><button className={`w-full text-left px-3 py-2.5 border-b border-white/5 hover:bg-white/5 ${n.read ? '' : 'bg-teal-400/10'}`} onClick={() => read(n)}>
@@ -29,7 +29,7 @@ export default function Bell({ onOpen }) {
             <div className="text-[11px] text-slate-500 mt-0.5">{n.referenceNo} · {ago(n.createdAt)}</div></div></div></button></li>)}
           {!items.length && <li className="px-3 py-6 text-sm text-slate-400 text-center">{t('noNotifications')}</li>}</ul>
         {page < pages && <button className="w-full text-sm text-teal-300 py-2" onClick={() => load(page + 1)}>{t('next')}</button>}</div>}
-      {toast && <button className="fixed bottom-4 right-4 z-[1200] max-w-sm text-left bg-slate-800 border border-teal-400/40 rounded-xl px-4 py-3 shadow-xl text-sm" onClick={() => { onOpen(toast.complaintId); setToast(null); }} role="status">
+      {toast && <button className="fixed bottom-3 left-3 right-3 sm:left-auto sm:right-4 sm:bottom-4 z-[1200] sm:max-w-sm text-left bg-slate-800 border border-teal-400/40 rounded-xl px-4 py-3 shadow-xl text-sm" onClick={() => { onOpen(toast.complaintId); setToast(null); }} role="status">
         <b>{toast.title}</b><div className="text-slate-300">{toast.body}</div><div className="text-xs text-slate-500 mt-1">{toast.referenceNo}</div></button>}
     </div>
   );

@@ -55,7 +55,7 @@ export function DataSources() {
   return <div className="bg-white/5 rounded-xl p-3 space-y-3"><h3 className="text-sm font-semibold">Weather and traffic data (live mode)</h3>
     {d.warnings.map(w => <p key={w} className="text-xs text-orange-300">{w}</p>)}
     <div className="grid md:grid-cols-2 gap-3"><P k="Rain forecast" x={d.providers.weather} /><P k="Traffic" x={d.providers.traffic} /></div>
-    <div className="overflow-x-auto"><table className="w-full text-xs min-w-[520px]"><thead className="text-left text-slate-400"><tr><th className="p-1">Map cell (~3 km)</th><th>Rain next 24 h</th><th>Traffic</th></tr></thead>
+    <div className="overflow-x-auto"><table className="rtable w-full text-xs"><thead className="text-left text-slate-400"><tr><th className="p-1">Map cell (~3 km)</th><th>Rain next 24 h</th><th>Traffic</th></tr></thead>
       <tbody>{d.cells.map(c => <tr key={c.key} className="border-t border-white/10"><td className="p-1">{c.lat}, {c.lng}</td>
         <td>{c.rain ? <>{c.rain.mm} mm · {Math.round(c.rain.prob * 100)}% · {fmtAge(c.rain.ageSec)} old{c.rain.stale && <span className="text-orange-300"> · stale</span>}</> : <span className="text-slate-500">none</span>}</td>
         <td>{c.traffic ? <>{c.traffic.index}/100 · {fmtAge(c.traffic.ageSec)} old{c.traffic.stale && <span className="text-orange-300"> · stale</span>}</> : <span className="text-slate-500">{c.noTrafficCoverage ? 'no coverage: estimate used' : 'estimate used'}</span>}</td></tr>)}</tbody></table>

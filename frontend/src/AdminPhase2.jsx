@@ -16,7 +16,7 @@ export function Appeals({ onOpen }) {
     <select className="inp !w-auto ml-auto" value={status} onChange={e => setStatus(e.target.value)} aria-label="Appeal status">{['Submitted', 'Upheld', 'Reopened', ''].map(x => <option key={x} value={x}>{x || 'All'}</option>)}</select></div>
     <p className="text-xs text-slate-500">A citizen can appeal once, after a Poor rating (1 or 2 stars) on a closed complaint. You either <b>uphold</b> the closure or <b>reopen</b> the complaint (the clock restarts).</p>
     {msg && <p className="text-sm text-teal-300">{msg}</p>}{err && <p className="text-sm text-red-400">{err}</p>}
-    <div className="overflow-x-auto"><table className="w-full text-sm min-w-[820px]"><thead className="text-left text-slate-400"><tr><th className="p-2">Complaint</th><th>Citizen</th><th>Rating</th><th>Reason</th><th>Status</th><th></th></tr></thead>
+    <div className="overflow-x-auto"><table className="rtable w-full text-sm"><thead className="text-left text-slate-400"><tr><th className="p-2">Complaint</th><th>Citizen</th><th>Rating</th><th>Reason</th><th>Status</th><th></th></tr></thead>
       <tbody>{d.items.map(a => <tr key={a.id} className="border-t border-white/10 align-top"><td className="p-2"><button className="text-teal-300 underline" onClick={() => onOpen && onOpen(String(a.complaintId))}>{a.referenceNo || 'open'}</button><div className="text-xs text-slate-500">{a.workType} · {a.complaintStatus}</div></td>
         <td>{a.citizen ? <>{a.citizen.name}<div className="text-xs text-slate-500">{a.citizen.email}</div></> : <span className="text-slate-500">account removed</span>}</td><td>{'★'.repeat(a.rating || 0)}</td><td className="max-w-[320px] whitespace-pre-wrap text-xs">{a.reason}<div className="text-slate-500 mt-1">{when(a.createdAt)}</div></td>
         <td>{a.status}{a.decisionNote && <div className="text-xs text-slate-500 max-w-[220px]">{a.decisionNote}</div>}</td>
@@ -31,7 +31,7 @@ export function Performance() {
   const tone = (v, good, bad, inv) => v == null ? '' : (inv ? v <= good : v >= good) ? 'text-green-400' : (inv ? v >= bad : v <= bad) ? 'text-red-400' : 'text-orange-300';
   return <div className="space-y-3"><div className="flex items-center gap-2"><b className="text-sm">Officer performance</b><select className="inp !w-auto ml-auto" value={days} onChange={e => setDays(+e.target.value)} aria-label="Period">{[30, 90, 180, 365].map(x => <option key={x} value={x}>Last {x} days</option>)}</select></div>
     {err && <p className="text-sm text-red-400">{err}</p>}
-    <div className="overflow-x-auto"><table className="w-full text-sm min-w-[760px]"><thead className="text-left text-slate-400"><tr><th className="p-2">Officer</th><th>Resolved</th><th>Avg time to resolve</th><th>On time</th><th>Avg rating</th><th>Reopen rate</th></tr></thead>
+    <div className="overflow-x-auto"><table className="rtable w-full text-sm"><thead className="text-left text-slate-400"><tr><th className="p-2">Officer</th><th>Resolved</th><th>Avg time to resolve</th><th>On time</th><th>Avg rating</th><th>Reopen rate</th></tr></thead>
       <tbody>{(d ? d.officers : []).map(o => <tr key={o.officerId} className="border-t border-white/10"><td className="p-2">{o.name}{o.department && <span className="text-xs text-slate-500"> · {o.department}</span>}</td><td>{o.resolved}</td><td>{o.avgResolutionHours == null ? '-' : `${o.avgResolutionHours} h`}</td>
         <td className={tone(o.onTimePct, 80, 50)}>{o.onTimePct == null ? '-' : `${o.onTimePct}%`}</td><td className={tone(o.avgRating, 4, 3)}>{o.avgRating == null ? '-' : `${o.avgRating} (${o.ratings})`}</td><td className={tone(o.reopenRatePct, 10, 25, true)}>{o.reopenRatePct}%</td></tr>)}</tbody></table>
       {d && !d.officers.length && <p className="text-sm text-slate-400 mt-2">No resolved complaints in this period.</p>}</div>
@@ -56,11 +56,11 @@ export function LoginHistory() {
   useEffect(() => { const qs = new URLSearchParams({ page, ...(f.success && { success: f.success }), ...(f.role && { role: f.role }), ...(f.q && { q: f.q }) }); api.get('/admin/login-history?' + qs).then(x => { setD(x); setErr(''); }).catch(e => setErr(e.message)); }, [f, page]);
   const set = k => e => { setF({ ...f, [k]: e.target.value }); setPage(1); };
   return <div className="space-y-3"><div className="flex flex-wrap gap-2 items-center"><b className="text-sm">Login history</b>
-    <input className="inp !w-48" placeholder="Search e-mail" aria-label="Search e-mail" value={f.q} onChange={set('q')} />
+    <input className="inp !w-full sm:!w-48" placeholder="Search e-mail" aria-label="Search e-mail" value={f.q} onChange={set('q')} />
     <select className="inp !w-auto" value={f.success} onChange={set('success')} aria-label="Result"><option value="">All results</option><option value="true">Successful</option><option value="false">Failed</option></select>
     <select className="inp !w-auto" value={f.role} onChange={set('role')} aria-label="Role"><option value="">All roles</option><option value="admin">Administrators</option><option value="officer">Officers</option><option value="citizen">Citizens</option></select></div>
     {err && <p className="text-sm text-red-400">{err}</p>}
-    <div className="overflow-x-auto"><table className="w-full text-sm min-w-[760px]"><thead className="text-left text-slate-400"><tr><th className="p-2">When</th><th>Account</th><th>Step</th><th>Result</th><th>IP address</th><th>Device</th></tr></thead>
+    <div className="overflow-x-auto"><table className="rtable w-full text-sm"><thead className="text-left text-slate-400"><tr><th className="p-2">When</th><th>Account</th><th>Step</th><th>Result</th><th>IP address</th><th>Device</th></tr></thead>
       <tbody>{d.items.map(e => <tr key={e.id} className="border-t border-white/10"><td className="p-2 whitespace-nowrap">{when(e.at)}</td><td>{e.email}<div className="text-xs text-slate-500">{e.role || 'unknown'}</div></td><td>{e.stage === 'otp' ? 'code' : 'password'}</td>
         <td className={e.success ? 'text-green-400' : 'text-red-400'}>{e.success ? '✓' : '✗'} {REASON[e.reason] || e.reason}</td><td>{e.ip}</td><td className="text-xs text-slate-400 max-w-[260px] truncate" title={e.userAgent}>{e.userAgent}</td></tr>)}</tbody></table>
       {!d.items.length && <p className="text-sm text-slate-400 mt-2">No sign-ins recorded.</p>}</div>

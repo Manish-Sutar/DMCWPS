@@ -106,11 +106,11 @@ export default function Officer({ user }) {
       </div>
       <PriorityBar isAdmin={isAdmin} last={last} note={note} onOpen={setSelected} />
       {err && <p className="text-sm text-red-400">{err}</p>}
-      <div className="flex flex-wrap gap-2 items-center">{[['queue', 'Queue'], ['map', 'Map'], ['analytics', 'Analytics'], ['history', 'Resolved'], ...(isAdmin ? [['admin', 'Administration']] : [])].map(([t, n]) => <button key={t} className={tab === t ? 'btn-p' : 'btn'} onClick={() => setTab(t)}>{n}</button>)}
+      <div className="tabbar">{[['queue', 'Queue'], ['map', 'Map'], ['analytics', 'Analytics'], ['history', 'Resolved'], ...(isAdmin ? [['admin', 'Administration']] : [])].map(([t, n]) => <button key={t} className={tab === t ? 'btn-p' : 'btn'} onClick={() => setTab(t)}>{n}</button>)}
         {(tab === 'queue' || tab === 'map') && <button className="btn flex items-center gap-2 ml-auto" disabled={!shown.length} onClick={() => exportCsv(shown)}><Download size={14} /> Export CSV ({shown.length})</button>}</div>
 
       {(tab === 'queue' || tab === 'map') && <div className="glass !py-3 flex flex-wrap gap-2 items-center text-sm text-slate-400">
-        <div className="relative"><Search size={14} className="absolute left-2.5 top-2.5" /><input className="inp !pl-8 !w-56" placeholder="Search ID, type, address, name…" value={search} onChange={e => setSearch(e.target.value)} /></div>
+        <div className="relative w-full sm:w-auto"><Search size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2" /><input className="inp !pl-8 sm:!w-56" placeholder="Search ID, type, address, name…" value={search} onChange={e => setSearch(e.target.value)} /></div>
         <select className={sel} value={fLevel} onChange={e => setFLevel(e.target.value)} aria-label="Priority">{['All', 'Critical', 'High', 'Medium', 'Low'].map(x => <option key={x} value={x}>{x === 'All' ? 'All priorities' : x}</option>)}</select>
         <select className={sel} value={fStatus} onChange={e => setFStatus(e.target.value)} aria-label="Status">{['All', ...OPEN_STATUSES].map(x => <option key={x} value={x}>{x === 'All' ? 'All statuses' : x}</option>)}</select>
         <select className={sel} value={fType} onChange={e => setFType(e.target.value)} aria-label="Type">{['All', ...TYPES].map(x => <option key={x} value={x}>{x === 'All' ? 'All types' : x}</option>)}</select>
@@ -120,25 +120,25 @@ export default function Officer({ user }) {
         <span className="text-xs">{shown.length} of {q.length} shown</span></div>}
 
       {tab === 'queue' && <div className="glass overflow-x-auto">
-        <table className="w-full text-sm min-w-[860px]">
+        <table className="rtable w-full text-sm">
           <thead className="text-left text-slate-400"><tr><th className="p-2">#</th><th>Photo</th><th>Complaint</th><th>Priority</th><th>Why it ranks here</th></tr></thead>
           <tbody>{shown.map((c, i) => { const p = c.prediction, d = delta[c._id]; return (
             <tr key={c._id} className="border-t border-white/10 transition-colors duration-700 cursor-pointer hover:bg-white/5" style={d ? { background: 'rgba(45,212,191,.12)' } : {}} onClick={() => setSelected(c._id)}>
               <td className="p-2 font-mono">{i + 1}{sortKey === 'priority' && d > 0 && <ArrowUp size={12} className="inline text-green-400 ml-1" />}{sortKey === 'priority' && d < 0 && <ArrowDown size={12} className="inline text-red-400 ml-1" />}</td>
               <td className="py-2 pr-2"><Photo url={c.imageUrl} alt={`${c.workType} photo`} /></td>
-              <td><b>{c.workType}</b> <span className="text-[11px] text-slate-500">{c.referenceNo}</span><div className="text-xs text-slate-400">{c.address || 'No address'} · {c.status}{c.escalated ? ' · escalated' : ''}</div>
+              <td className="rt-full"><b>{c.workType}</b> <span className="text-[11px] text-slate-500">{c.referenceNo}</span><div className="text-xs text-slate-400">{c.address || 'No address'} · {c.status}{c.escalated ? ' · escalated' : ''}</div>
                 <div className="text-xs text-slate-500">{c.citizen?.name || 'Unknown'} · {new Date(c.createdAt).toLocaleString()}</div>
                 <div className="flex flex-wrap gap-1 mt-1 items-center"><SlaChip c={c} />{c.assignedTo ? <span className="text-[11px] bg-violet-500/20 text-violet-300 rounded px-1.5 py-0.5">{c.assignedTo.name}</span> : <span className="text-[11px] text-slate-500">Unassigned</span>}</div></td>
               <td><Badge level={p.priorityLevel} /> <span className="ml-1">{Math.round(p.priorityScore)}</span>
                 <div className="text-[11px] text-slate-400">Risk {Math.round(p.riskScore)}</div>
                 <div className="h-1.5 w-24 bg-white/10 rounded mt-1"><div className="h-full rounded" style={{ width: p.riskScore + '%', background: COLORS[p.priorityLevel] }} /></div></td>
-              <td>{(p.explanation || []).map(e => <span key={e.feature} className="inline-block text-xs bg-white/10 rounded px-2 py-0.5 mr-1 mb-1">{e.label} +{e.impact}%</span>)}</td>
+              <td className="rt-full">{(p.explanation || []).map(e => <span key={e.feature} className="inline-block text-xs bg-white/10 rounded px-2 py-0.5 mr-1 mb-1">{e.label} +{e.impact}%</span>)}</td>
             </tr>); })}</tbody></table>
         {!loaded && <p className="p-3 text-slate-400">Loading complaints…</p>}
         {loaded && !q.length && <p className="p-3 text-slate-400">The queue is empty.</p>}
         {loaded && q.length > 0 && !shown.length && <p className="p-3 text-slate-400">No complaints match the current filters.</p>}</div>}
 
-      {tab === 'map' && <div className="glass"><MapView items={shown} height={580} legend fitOnLoad selectedId={selected} onSelect={setSelected} />
+      {tab === 'map' && <div className="glass"><MapView items={shown} height={typeof window !== 'undefined' && window.innerWidth < 640 ? 420 : 580} legend fitOnLoad selectedId={selected} onSelect={setSelected} />
         <p className="text-xs text-slate-400 mt-2">Pin size = priority score. Shaded circles mark Critical/High risk zones. Use the layer control (top right) for satellite view; click a pin, then “Open details”.</p></div>}
 
       {tab === 'analytics' && <div className="grid md:grid-cols-3 gap-5">
@@ -147,7 +147,7 @@ export default function Officer({ user }) {
         <div className="glass"><h3 className="text-sm mb-2">Risk score distribution</h3><ResponsiveContainer height={220}><BarChart data={risk}><XAxis dataKey="name" stroke="#94a3b8" /><YAxis allowDecimals={false} stroke="#94a3b8" /><Tooltip /><Bar dataKey="n" fill="#f97316" /></BarChart></ResponsiveContainer></div></div>}
 
       {tab === 'history' && <div className="glass overflow-x-auto"><h3 className="text-sm mb-2 text-slate-300">Completed, closed, rejected, merged and withdrawn complaints</h3>
-        <table className="w-full text-sm min-w-[720px]"><thead className="text-left text-slate-400"><tr><th className="p-2">Photo</th><th>Complaint</th><th>Outcome</th><th>Last priority</th><th>Updated</th></tr></thead>
+        <table className="rtable w-full text-sm"><thead className="text-left text-slate-400"><tr><th className="p-2">Photo</th><th>Complaint</th><th>Outcome</th><th>Last priority</th><th>Updated</th></tr></thead>
           <tbody>{closed.items.map(c => <tr key={c._id} className="border-t border-white/10 cursor-pointer hover:bg-white/5" onClick={() => setSelected(c._id)}>
             <td className="py-2 p-2"><Photo url={c.imageUrl} /></td><td><b>{c.workType}</b> <span className="text-[11px] text-slate-500">{c.referenceNo}</span><div className="text-xs text-slate-400">{c.address || 'No address'} · {c.citizen?.name || 'Unknown'}</div></td>
             <td><span className={c.status === 'Rejected' ? 'text-red-400' : ['Merged', 'Withdrawn'].includes(c.status) ? 'text-slate-400' : 'text-green-400'}>{c.status}</span>{c.assignedTo && <div className="text-xs text-slate-400">{c.assignedTo.name}</div>}</td>
@@ -156,7 +156,7 @@ export default function Officer({ user }) {
         {closed.pages > 1 && <div className="flex items-center justify-between mt-3 text-sm"><button className="btn" disabled={cPage <= 1} onClick={() => setCPage(p => p - 1)}>Previous</button><span className="text-slate-400">{closed.page} / {closed.pages} ({closed.total})</span><button className="btn" disabled={cPage >= closed.pages} onClick={() => setCPage(p => p + 1)}>Next</button></div>}</div>}
       {tab === 'admin' && isAdmin && <Admin onOpen={setSelected} />}
 
-      <div className="fixed bottom-4 right-4 z-[1200] space-y-2">{toasts.map(t => <button key={t.id} className="block text-left bg-slate-800 border border-white/10 rounded-xl px-4 py-3 shadow-xl text-sm" style={{ borderLeft: `4px solid ${COLORS[t.level] || '#2dd4bf'}` }}
+      <div className="fixed bottom-3 left-3 right-3 sm:left-auto sm:right-4 sm:bottom-4 sm:w-80 z-[1200] space-y-2">{toasts.map(t => <button key={t.id} className="block w-full text-left bg-slate-800 border border-white/10 rounded-xl px-4 py-3 shadow-xl text-sm" style={{ borderLeft: `4px solid ${COLORS[t.level] || '#2dd4bf'}` }}
         onClick={() => { setSelected(t.cid); setToasts(x => x.filter(y => y.id !== t.id)); }}>{t.text}<div className="text-xs text-slate-400">Click to open</div></button>)}</div>
       {selected && <ComplaintDetail id={selected} refreshKey={last?.getTime()} user={user} onClose={() => setSelected(null)} onOpen={setSelected} onChanged={() => { load(); if (tab === 'history') loadClosed(); }} />}
     </div>

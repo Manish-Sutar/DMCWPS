@@ -23,15 +23,15 @@ export default function App() {
   if (user.needsConsent) return <ConsentGate onAccepted={setUser} onSignOut={logout} />;   // privacy notice must be accepted (version-tracked) before using the portal
   return (
     <LangContext.Provider value={{ lang, t, setLang }}>
-      <div className="max-w-7xl mx-auto p-4 md:p-6">
-        <header className="flex items-center justify-between mb-5 gap-3">
+      <div className="max-w-7xl mx-auto p-3 sm:p-4 md:p-6">
+        <header className="flex flex-wrap items-center justify-between mb-4 sm:mb-5 gap-2 sm:gap-3">
           <div className="flex items-center gap-3"><Building2 className="text-teal-300" />
-            <div><h1 className="font-semibold text-lg leading-tight">Municipal Work Prioritization</h1><p className="text-xs text-slate-400">{user.name} · {user.role}</p></div></div>
-          <div className="flex items-center gap-2">
+            <div><h1 className="font-semibold text-base sm:text-lg leading-tight">Municipal Work Prioritization</h1><p className="text-xs text-slate-400 break-all">{user.name} · {user.role}</p></div></div>
+          <div className="flex items-center gap-2 ml-auto">
             {user.role === 'citizen' && <Bell onOpen={id => setOpen(id)} />}
             <select className="inp !w-auto !py-1" value={lang} onChange={e => setLang(e.target.value)} aria-label={t('language')}>{Object.entries(LANGS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>
             <button className="btn flex items-center gap-2" onClick={() => setProfile(true)} aria-label={t('settings')}><Settings size={14} /></button>
-            <button className="btn flex items-center gap-2" onClick={logout}><LogOut size={14} /> {t('signOut')}</button>
+            <button className="btn flex items-center gap-2" onClick={logout} aria-label={t('signOut')}><LogOut size={14} /> <span className="hidden sm:inline">{t('signOut')}</span></button>
           </div>
         </header>
         {user.role === 'citizen' ? <Citizen openId={open} onOpened={() => { setOpen(null); window.history.replaceState(null, '', window.location.pathname); }} onOpen={setOpen} /> : <Officer user={user} />}

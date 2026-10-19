@@ -51,3 +51,17 @@ In development, when MongoDB cannot be reached at start-up an in-memory database
 ## Photos
 * "The image is damaged": the file is truncated or not a real JPEG/PNG/WebP (a renamed file, a partial upload). Re-export the photo from the phone gallery.
 * A photo shows sideways: only the rotation flag of the original is kept; if a tool already stripped it, rotate the photo before uploading.
+
+
+## OTP / verification codes are not sent on Render (503 errors)
+* **Cause (most common):** Render's **free** web services block outbound SMTP (ports 25, 465, 587). Gmail and SMTP settings time out, the server answers **503 "We could not send the e-mail right now"** and no code is sent.
+* **Check the Render log** for `[OTP] could not send the code: ETIMEDOUT` (or `ESOCKET`/`ECONNECTION`) and the startup line `[Email] Running on Render: its FREE plan blocks outbound SMTP`.
+* **Fix:** use an HTTPS provider: `EMAIL_PROVIDER=brevo`, `BREVO_API_KEY`, `EMAIL_FROM` (a verified sender). See `docs/DEPLOY_FREE.md`. Then Admin -> System -> *Send a test e-mail to me*.
+* **While you fix it:** `ADMIN_LOGIN_OTP=false` lets the admin sign in with the password only (turn it back on afterwards). New citizens still need e-mail to verify their address.
+* **Brevo errors** are shown with the reason in the test result and the log (HTTP 400/401/403): `sender not valid` = `EMAIL_FROM` is not a verified sender; `401/403` = wrong or inactive API key.
+
+
+## Map shows a big "Access blocked / App is not following the tile usage policy" picture (403)
+* **Cause:** OpenStreetMap's tile servers refuse requests that do not say which website they come from (the HTTP `Referer`). The server's security header `Referrer-Policy` was `no-referrer` (the default of the `helmet` package), so the browser sent nothing and OSM answered 403. Per OSM's wiki the policy must be one of `strict-origin-when-cross-origin`, `origin`, `strict-origin` ... and **not** `no-referrer` or `same-origin`.
+* **Fix (in v3.0 final):** `server.js` now sends `Referrer-Policy: strict-origin-when-cross-origin`, every map layer sets the same policy on its tile images, and the tile address is the plain `https://tile.openstreetmap.org/{z}/{x}/{y}.png` that OSM's policy asks for. After you redeploy, hard-refresh the page (Ctrl+Shift+R) so the browser does not reuse cached error tiles.
+* **If it still happens:** use the map's layer button to switch to *Street (alternative)* or *Satellite* (Esri). Check in the browser (F12 -> Network -> a tile request -> Request Headers) that `Referer: https://your-site/` is present. For heavy public use, OSM's free tile servers are not meant for large traffic: use a tile provider with a key (MapTiler, Stadia, Mapbox...) instead.
