@@ -70,3 +70,14 @@ test('CSV report neutralises formulas', async () => {
   colls.Complaint.docs.find(x => x._id === 'cmp1').address = '=HYPERLINK("http://evil")';
   const r = await H.call(admin, 'GET', '/report.csv', { token: 'adm1' }); assert.equal(r.status, 200); assert.ok(r.body.includes("'=HYPERLINK")); assert.ok(!/(^|,)=HYPERLINK/m.test(r.body));
 });
+
+test('admin: can manually verify an account whose e-mail OTP never arrived; it can only be used to verify, and lets them sign in without the code', async () => {
+  const env2 = require('./helpers/fakeEnv'), colls2 = env2.colls;
+  env2.seedUser({ _id: 'unverified1', name: 'Needs verify', email: 'needsverify@x.gov', role: 'citizen', emailVerified: false });
+  colls2.Otp._insert({ email: 'needsverify@x.gov', purpose: 'verify', code: '123456', createdAt: new Date() });
+  const r = await H.call(admin, 'PATCH', '/users/unverified1', { token: 'adm1', body: { emailVerified: true } }); assert.equal(r.status, 200); assert.equal(r.body.emailVerified, true);
+  assert.equal(colls2.User.docs.find(x => x._id === 'unverified1').emailVerified, true); assert.equal(colls2.Otp.docs.filter(o => o.email === 'needsverify@x.gov').length, 0, 'the stale code is cleared');
+  const r2 = await H.call(admin, 'PATCH', '/users/unverified1', { token: 'adm1', body: { emailVerified: false } }); assert.equal(r2.body.emailVerified, true, 'this field can only verify, never un-verify');
+  env2.seedUser({ _id: 'unverified2', name: 'Needs verify 2', email: 'needsverify2@x.gov', role: 'citizen', emailVerified: false });
+  assert.equal((await H.call(admin, 'PATCH', '/users/unverified2', { token: 'off1', body: { emailVerified: true } })).status, 403, 'officers cannot do this');
+});

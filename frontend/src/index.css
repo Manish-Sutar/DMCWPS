@@ -6,8 +6,8 @@ button, a, input, select, textarea, label, summary { touch-action: manipulation;
 input[type=checkbox], input[type=radio] { width: 1.15rem; height: 1.15rem; flex: none; accent-color: #2dd4bf; }
 @layer components {
   .glass { @apply bg-white/5 backdrop-blur border border-white/10 rounded-2xl p-3 sm:p-5 min-w-0; }
-  .btn { @apply rounded-lg px-3 py-1.5 text-sm bg-white/10 hover:bg-white/20 border border-white/10 transition disabled:opacity-40; }
-  .btn-p { @apply rounded-lg px-4 py-2 text-sm font-semibold bg-teal-400 text-slate-900 hover:bg-teal-300 transition disabled:opacity-40; }
+  .btn { @apply rounded-lg px-3 py-1.5 text-sm bg-white/10 hover:bg-white/20 border border-white/10 transition motion-safe:active:scale-[0.97] disabled:opacity-40 disabled:active:scale-100; }
+  .btn-p { @apply rounded-lg px-4 py-2 text-sm font-semibold bg-teal-400 text-slate-900 hover:bg-teal-300 transition motion-safe:active:scale-[0.97] disabled:opacity-40 disabled:active:scale-100; }
   .inp { @apply w-full rounded-lg bg-slate-900/70 border border-white/10 px-3 py-2 text-sm outline-none focus:border-teal-400; }
   /* Scrolling tab row: one line you swipe on a phone, wraps normally on a bigger screen */
   .tabbar { @apply flex gap-2 overflow-x-auto flex-nowrap pb-1 -mx-1 px-1; scrollbar-width: none; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
@@ -37,3 +37,13 @@ input[type=checkbox], input[type=radio] { width: 1.15rem; height: 1.15rem; flex:
   .rtable td.rt-full::before { display: block; max-width: none; margin-bottom: 0.15rem; }
   .rtable td:last-child:not(.rt-full) { flex-wrap: wrap; justify-content: flex-end; }   /* action buttons */
 }
+
+/* Gentle entrance animation for the landing page. Transform + opacity only (no layout shift), short, and switched off
+   for people who asked their device to reduce motion, and for low-power/low-refresh mobile browsers that can show it as a stutter. */
+@media (prefers-reduced-motion: no-preference) {
+  .reveal { opacity: 0; transform: translateY(10px); animation: reveal-in 0.45s cubic-bezier(.2,.7,.3,1) both; animation-delay: var(--reveal-delay, 0ms); }
+  @keyframes reveal-in { to { opacity: 1; transform: none; } }
+}
+/* Every .btn / .btn-p already gets a light press-down feel (motion-safe:active:scale). .tap adds the same feel to plain elements, e.g. the language pills on the landing page. */
+.tap { transition: transform 120ms ease, background-color 120ms ease; }
+@media (prefers-reduced-motion: no-preference) { .tap:active { transform: scale(0.97); } }

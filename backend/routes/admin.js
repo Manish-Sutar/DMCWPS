@@ -1,5 +1,5 @@
 const r = require('express').Router(), mongoose = require('mongoose'), bcrypt = require('bcryptjs'), crypto = require('crypto');
-const User = require('../models/User'), Complaint = require('../models/Complaint'), EmailOutbox = require('../models/EmailOutbox'), Feedback = require('../models/Feedback'), ComplaintEvent = require('../models/ComplaintEvent');
+const User = require('../models/User'), Otp = require('../models/Otp'), Complaint = require('../models/Complaint'), EmailOutbox = require('../models/EmailOutbox'), Feedback = require('../models/Feedback'), ComplaintEvent = require('../models/ComplaintEvent');
 const { protect, role } = require('../middleware/auth'), wrap = require('../utils/wrap'), cfg = require('../config'), { toCsv } = require('../lib/csv');
 const tokens = require('../services/tokens'), otpService = require('../services/otpService'), settings = require('../services/settings'), socket = require('../services/socket'), outbox = require('../services/outbox'), jobs = require('../services/jobs'), email = require('../services/emailService');
 const emailControl = require('../lib/emailControl'), emailRouting = require('../services/emailRouting'), lifecycle = require('../services/lifecycle'), purge = require('../services/purge'), Notification = require('../models/Notification');
@@ -50,6 +50,11 @@ r.patch('/users/:id', wrap(async (req, res) => {
     if (emailControl.isPlaceholder(ne)) return res.status(400).json({ message: 'That is a demo or placeholder address. Use the person\'s real e-mail address.' });
     if (await User.exists({ email: ne, _id: { $ne: u._id } })) return res.status(409).json({ message: 'Another account already uses this email address' });
     u.email = ne; u.emailVerified = true; await u.save(); retargeted = await emailRouting.retarget(u._id, ne);
+  }
+  // Manually verify an account (e.g. the person registered while e-mail delivery was down and never got their code). This does NOT need the OTP, and only an admin can do it.
+  if (req.body.emailVerified === true && !u.emailVerified) {
+    u.emailVerified = true; await Otp.deleteMany({ email: u.email, purpose: 'verify' });
+    console.log(`[Admin] ${req.user.email} manually verified the e-mail of ${u.email}`);
   }
   if (req.body.emailBlocked !== undefined) {   // stop / allow every complaint e-mail to this person (portal notifications keep working)
     const on = req.body.emailBlocked === true || req.body.emailBlocked === 'true';

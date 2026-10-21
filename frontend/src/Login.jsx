@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react';
 import { api } from './api';
 import { NoticeDialog } from './Privacy';
+import { useT } from './i18n';
 // Modes: login | register | verify (email OTP) | forgot | reset | adminotp (administrators: second step, a code e-mailed after the password)
-export default function Login({ onAuth }) {
-  const [mode, setMode] = useState('login'), [f, setF] = useState({ name: '', email: '', password: '', otp: '' }), [err, setErr] = useState(''), [info, setInfo] = useState(''), [busy, setBusy] = useState(false), [wait, setWait] = useState(0), [agree, setAgree] = useState(false), [notice, setNotice] = useState(false);
+export default function Login({ onAuth, initialMode = 'login', onBack }) {
+  const { t } = useT();
+  const [mode, setMode] = useState(initialMode), [f, setF] = useState({ name: '', email: '', password: '', otp: '' }), [err, setErr] = useState(''), [info, setInfo] = useState(''), [busy, setBusy] = useState(false), [wait, setWait] = useState(0), [agree, setAgree] = useState(false), [notice, setNotice] = useState(false);
   const set = k => e => setF({ ...f, [k]: e.target.value });
   useEffect(() => { if (wait <= 0) return; const t = setTimeout(() => setWait(w => w - 1), 1000); return () => clearTimeout(t); }, [wait]);
   const go = (m, msg = '') => { setMode(m); setErr(''); setInfo(msg); };
@@ -26,7 +28,8 @@ export default function Login({ onAuth }) {
   return (
     <div className="min-h-screen grid place-items-center p-4">
       <form onSubmit={submit} className="glass w-full max-w-sm space-y-3" noValidate>
-        <h1 className="text-xl font-semibold">Municipal Work Prioritization</h1>
+        {onBack && <button type="button" onClick={onBack} className="text-sm text-slate-400 hover:text-slate-200">← {t('backToHome')}</button>}
+        <h1 className="text-xl font-semibold">{t('landingTitle')}</h1>
         <p className="text-sm text-slate-400" aria-live="polite">{titles[mode]}</p>
         {mode === 'register' && <label className="block text-sm"><span className="sr-only">Full name</span><input className="inp" placeholder="Full name" autoComplete="name" value={f.name} onChange={set('name')} required /></label>}
         <label className="block text-sm"><span className="sr-only">Email</span><input className="inp" type="email" placeholder="Email" autoComplete="email" value={f.email} onChange={set('email')} required /></label>
@@ -38,8 +41,8 @@ export default function Login({ onAuth }) {
         <button className="btn-p w-full" disabled={busy || (mode === 'register' && !agree)}>{busy ? 'Please wait…' : { login: 'Sign in', register: 'Create account', verify: 'Verify email', forgot: 'Send reset code', reset: 'Set new password', adminotp: 'Verify and sign in' }[mode]}</button>
         {(mode === 'verify' || mode === 'reset' || mode === 'adminotp') && <button type="button" className="text-sm text-teal-300 disabled:text-slate-500" disabled={wait > 0 || busy} onClick={resend}>{wait > 0 ? `Resend code in ${wait}s` : 'Resend code'}</button>}
         <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
-          {mode === 'login' && <><button type="button" className="text-teal-300" onClick={() => go('register')}>New here? Create an account</button><button type="button" className="text-teal-300" onClick={() => go('forgot')}>Forgot password?</button></>}
-          {mode !== 'login' && <button type="button" className="text-teal-300" onClick={() => go('login')}>Back to sign in</button>}
+          {mode === 'login' && <><button type="button" className="text-teal-300" onClick={() => go('register')}>{t('newHere')}</button><button type="button" className="text-teal-300" onClick={() => go('forgot')}>Forgot password?</button></>}
+          {mode !== 'login' && <button type="button" className="text-teal-300" onClick={() => go('login')}>{t('alreadyHaveAccount')}</button>}
         </div>
       </form>
       {notice && <NoticeDialog onClose={() => setNotice(false)} />}
