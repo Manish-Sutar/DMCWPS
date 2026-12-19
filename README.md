@@ -47,11 +47,11 @@ npm install
 
 ## 4. Run
 ```bash
-cd ml-service && uvicorn app:app --host 127.0.0.1 --port 8000
+cd ml-service && uvicorn app:app ---port 8000
 cd backend    && npm start
 cd frontend   && npm run dev          # open http://localhost:5173
 ```
-Backend start-up should show `MongoDB connected`, `[Email] Gmail SMTP configured for ...`, and `[ML] connected to http://127.0.0.1:8000`.
+Backend start-up should show `MongoDB connected`, `[Email] Gmail SMTP configured for ...`, and `[ML] connected to 
 
 There are **no demo accounts and no demo complaints**: nothing is created automatically, and the live-conditions switch never creates complaints. Create your administrator with `npm run create-admin -- you@example.com "Your Name" "StrongPassword1"` (or set `ADMIN_EMAIL` / `ADMIN_PASSWORD` once in `backend/.env`), register citizens with their own e-mail addresses, and create officers from the Admin portal. Older demo data is deleted automatically at start-up (or run `npm run remove-demo`).
 
